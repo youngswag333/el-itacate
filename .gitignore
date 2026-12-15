@@ -1,0 +1,15 @@
+# Clave privada de Gemini: NUNCA se sube a GitHub
+config.local.js
+config.local*.js
+
+# Archivos de esta computadora que no son parte de la página
+.claude/
+
+# Notas internas del proyecto (se quedan en la carpeta, no se publican)
+LEEME.md
+FOTOS-INSTAGRAM.md
+worker/
+
+# Originales y respaldos que la página no usa
+assets/doodle-src-*.png
+assets/logo-original.webp
