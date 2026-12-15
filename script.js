@@ -468,7 +468,8 @@ const CONFIG = {
   assistant: {
     name: { es: "Asistente Itacate", en: "Itacate Assistant" },
     // Se prueban en orden; si uno está saturado o retirado, salta al siguiente.
-    models: ["gemini-3.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest"],
+    // Primero el más rápido (contesta en ~1 s); los otros quedan de respaldo.
+    models: ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash"],
     // Web publicada: URL de tu proxy seguro (guarda la clave en el servidor, no aquí).
     // En local se usa la clave de config.local.js.
     proxyUrl: "https://itacate-sommelier.mejiatochtli.workers.dev/", // Worker de Cloudflare (guarda la clave)
@@ -1665,7 +1666,7 @@ function initSommelier() {
         headers["x-goog-api-key"] = secrets.geminiKey;
       }
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const timer = setTimeout(() => ctrl.abort(), 10000); // si un modelo no contesta en 10 s, pasa al siguiente
       try {
         const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal });
         if (!res.ok) {
