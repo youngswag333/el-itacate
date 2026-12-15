@@ -526,7 +526,7 @@ const I18N = {
     "q4": "“Excelente servicio, las porciones son muy generosas y calidad precio de 10.”",
     "q.google": "Opinión en Google",
 
-    "menu.eyebrow": "Menú", "menu.title": "Menú",
+    "menu.eyebrow": "Menú", "menu.title": "MENÚ",
     "menu.lead": "Toca cualquier platillo para conocer sus ingredientes y con qué acompañarlo.",
     "menu.filters": "Categorías del menú", "menu.more": "Ver ingredientes",
     "modal.trace": "¿Qué lleva?", "modal.technique": "La técnica", "modal.pairing": "Maridaje sugerido:",
@@ -647,7 +647,7 @@ const I18N = {
     "q4": "“Excellent service, really generous portions and amazing value for the money.”",
     "q.google": "Google review (translated)",
 
-    "menu.eyebrow": "Menu", "menu.title": "Menu",
+    "menu.eyebrow": "Menu", "menu.title": "MENU",
     "menu.lead": "Tap any dish to see what's in it and what goes well with it.",
     "menu.filters": "Menu categories", "menu.more": "See ingredients",
     "modal.trace": "What's in it", "modal.technique": "How it's made", "modal.pairing": "Goes great with",
