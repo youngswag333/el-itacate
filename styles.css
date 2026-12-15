@@ -1354,3 +1354,46 @@ main, .footer { position: relative; z-index: 1; }
   .mg__track { height: min(62svh, 420px); }
   .mg__nav { width: 38px; height: 38px; font-size: 1.4rem; }
 }
+/* ---------- Celular: menú y galería se deslizan con el dedo ----------
+   En pantallas angostas la página baja normal y las tarjetas se recorren de lado,
+   como un carrusel (con imán en cada tarjeta). En computadora sigue la pista
+   horizontal que avanza con el scroll vertical. La clase hz-swipe la pone script.js. */
+.hz-swipe .hz { overflow: visible; scroll-snap-type: none; }
+.hz-swipe .hz__pin { position: relative; height: auto; overflow: visible; display: block; }
+.hz-swipe .hz__track { display: block; width: auto; min-width: 0; padding: 4.5rem 0 2rem; transform: none !important; }
+.hz-swipe .hz__track > * { scroll-snap-align: none; }
+.hz-swipe .hz__intro { width: auto; padding: 0 16px; margin: 0 0 1.1rem; }
+.hz-swipe .arq--hz #menu .hz__intro, .hz-swipe #menu .hz__intro { width: auto; }
+.hz-swipe .hz__track .menu-grid,
+.hz-swipe .hz__track .gallery {
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+  padding: .5rem 16px 1rem; scrollbar-width: none;
+}
+.hz-swipe .hz__track .menu-grid::-webkit-scrollbar,
+.hz-swipe .hz__track .gallery::-webkit-scrollbar { display: none; }
+.hz-swipe .hz__track .menu-grid::after,
+.hz-swipe .hz__track .gallery::after { content: ""; flex: 0 0 1px; } /* respiro al final del carrusel */
+.hz-swipe .hz__track .dish,
+.hz-swipe .hz__track .shot { scroll-snap-align: start; scroll-snap-stop: always; }
+.hz-swipe .hz__track .dish { width: min(80vw, 340px); gap: 1rem; }
+.hz-swipe .hz__track .menu-grid { gap: 1rem; }
+.hz-swipe .hz__track .gallery { height: min(62svh, 460px); gap: 1rem; }
+.hz-swipe .hz__track .shot,
+.hz-swipe .hz__track .shot--wide,
+.hz-swipe .hz__track .shot--tall { width: min(80vw, 380px); }
+.hz-swipe .hz__progress {
+  display: block; position: relative; left: auto; right: auto; bottom: auto;
+  margin: .2rem 16px 0; height: 3px; border-radius: 3px; opacity: 1; overflow: hidden;
+}
+.hz-swipe .hz__progress i { transform: scaleX(.08); transition: transform .15s linear; border-radius: 3px; }
+.hz-swipe .hz-hint {
+  display: inline-flex; align-items: center; gap: .6rem; margin: .9rem 0 0;
+  padding: .5rem 1rem; border-radius: 999px; border: 1px solid rgba(17, 17, 17, .35);
+  background: rgba(255, 255, 255, .25); font-weight: 700; font-size: .85rem; color: #111;
+}
+.hz-swipe .hz-hint__arrow { display: inline-block; font-size: 1.3rem; line-height: 1; animation: hintNudgeX 1.4s ease-in-out infinite; }
+@keyframes hintNudgeX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .hz-swipe .hz-hint__arrow { animation: none; } }
+/* las tarjetas entran desde un lado al aparecer en el carrusel */
+.hz-swipe .dish.reveal:not(.is-visible) { transform: translateX(30px); }

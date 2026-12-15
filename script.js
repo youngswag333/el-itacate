@@ -535,7 +535,8 @@ const I18N = {
     "diet.empty": "Ningún platillo cumple con todos los filtros elegidos. Prueba quitando alguno.",
     "diet.ketoTip": "Keto: disfrútalo sin tortilla.",
     "diet.note": "Guía orientativa según los ingredientes. Si tienes una alergia, confírmalo con nuestro equipo antes de ordenar.",
-    "menu.swipe": "Sigue deslizando para ver los platillos",
+    "menu.swipe": "Desliza los platillos hacia un lado",
+    "gal.swipe": "Desliza para ver más fotos",
 
     "story.eyebrow": "Nuestro nombre", "story.title": "¿De dónde viene la palabra itacate?",
     "story.lang": "· náhuatl",
@@ -655,7 +656,8 @@ const I18N = {
     "diet.empty": "No dish matches all the selected filters. Try removing one.",
     "diet.ketoTip": "Keto: enjoy it without the tortilla.",
     "diet.note": "A general guide based on ingredients. If you have an allergy, please check with our staff before ordering.",
-    "menu.swipe": "Keep scrolling to see the dishes",
+    "menu.swipe": "Swipe sideways to see the dishes",
+    "gal.swipe": "Swipe to see more photos",
 
     "story.eyebrow": "Our name", "story.title": "Where does the word itacate come from?",
     "story.lang": "· Nahuatl",
@@ -1339,7 +1341,7 @@ function updateParallax() {
   parallaxTick = false;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   // en la galería horizontal el parallax lo maneja initHorizontal (sin leer medidas cada cuadro)
-  if (document.body.classList.contains("is-hz")) return;
+  if (document.body.classList.contains("is-hz") || document.body.classList.contains("hz-swipe")) return;
   const vh = window.innerHeight;
   $$("#gallery .shot").forEach(s => {
     const r = s.getBoundingClientRect();
@@ -2178,8 +2180,46 @@ function initHorizontal() {
 
   const docTop = el => el.getBoundingClientRect().top + scrollY;
 
+  /* En celular (pantalla angosta) el menú y la galería NO se mueven con el scroll
+     vertical: la página baja normal y las tarjetas se deslizan con el dedo hacia
+     un lado, como un carrusel. En computadora se mantiene la pista horizontal. */
+  const swipeMQ = matchMedia("(max-width: 820px)");
+  let swipe = false;
+  rails.forEach(r => {
+    r.scroller = $(".menu-grid, .gallery", r.track);
+    if (!r.scroller) return;
+    // barra de avance del carrusel en celular
+    r.scroller.addEventListener("scroll", () => {
+      if (!swipe || !r.bar) return;
+      const max = r.scroller.scrollWidth - r.scroller.clientWidth;
+      const p = max > 0 ? r.scroller.scrollLeft / max : 0;
+      r.bar.style.transform = `scaleX(${Math.max(0.08, p).toFixed(4)})`;
+    }, { passive: true });
+  });
+  const setMode = () => {
+    swipe = swipeMQ.matches;
+    document.body.classList.toggle("is-hz", !swipe);
+    document.body.classList.toggle("hz-swipe", swipe);
+    if (swipe) {
+      // limpiar lo que deja la pista de computadora
+      rails.forEach(r => {
+        r.hz.style.height = ""; r.track.style.transform = "";
+        if (r.bar) { r.bar.style.transform = "scaleX(0.08)"; r.barWrap.style.opacity = ""; }
+        $$(".dish__icon", r.track).forEach(el => { el.style.translate = ""; });
+        $$(".shot__media", r.track).forEach(el => { el.style.transform = ""; });
+      });
+    }
+    measure();
+  };
+  swipeMQ.addEventListener("change", setMode);
+
   const measure = () => {
     vw = innerWidth; vh = innerHeight;
+    if (swipe) {
+      floats.forEach(f => { const s = f.el.parentElement; f.top = docTop(s); f.h = s.offsetHeight; });
+      update();
+      return;
+    }
     rails.forEach(r => {
       const pinH = r.pin.offsetHeight || vh;
       r.dist = Math.max(0, r.track.scrollWidth - vw);
@@ -2204,7 +2244,7 @@ function initHorizontal() {
 
   const update = () => {
     const y = scrollY;
-    rails.forEach(r => {
+    if (!swipe) rails.forEach(r => {
       const p = r.dist > 0 ? Math.min(1, Math.max(0, (y - r.top - r.pad) / r.dist)) : 0;
       const x = -p * r.dist;
       r.track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
@@ -2272,6 +2312,12 @@ function initHorizontal() {
   let keep = null;
   const keepMenuSpot = () => {
     if (!menuRail) return;
+    if (swipe) {
+      // en celular: al cambiar de sección, el carrusel vuelve al primer platillo
+      keep = null;
+      requestAnimationFrame(() => { if (menuRail.scroller) menuRail.scroller.scrollLeft = 0; });
+      return;
+    }
     const y = scrollY, r = menuRail;
     if (y < r.top || y > r.top + r.range) { keep = null; return; }
     keep = Math.min(r.dist, Math.max(0, y - r.top - r.pad));
@@ -2291,7 +2337,7 @@ function initHorizontal() {
   addEventListener("itacate:lang", () => soon());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => soon(0));
   addEventListener("load", () => soon(0));
-  measure();
+  setMode();
 }
 
 document.addEventListener("DOMContentLoaded", () => { initSmoothScroll(); initHorizontal(); });
