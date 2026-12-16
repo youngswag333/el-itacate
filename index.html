@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Tipografía: Kalam (Indian Type Foundry, licencia OFL) en toda la página. Roboto Slab/Montserrat solo para el letrero ilustrado de la galería; Patrick Hand SC para los dibujos del fondo -->
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Roboto+Slab:wght@700&family=Montserrat:wght@500;600&family=Patrick+Hand+SC&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body class="arq arq--hz">
 
@@ -97,7 +97,8 @@
 
     <!-- MENÚ -->
     <section class="section hz-sec" id="menu">
-      <div class="hz" data-hz>
+      <!-- hz--free: la página baja normal; los platillos se recorren con la barra, las flechas o el dedo -->
+      <div class="hz hz--free" data-hz data-hz-free>
         <div class="hz__pin">
           <div class="hz__track">
             <div class="hz__intro">
@@ -113,6 +114,11 @@
               <p class="hz-hint" aria-hidden="true"><span data-i18n="menu.swipe"></span><span class="hz-hint__arrow">→</span></p>
             </div>
             <div class="menu-grid" id="menuGrid"></div>
+            <div class="hz-nav" id="menuNav">
+              <button class="hz-nav__btn" type="button" data-dir="-1" data-i18n-aria="menu.prev" aria-label="Platillos anteriores"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="hz-nav__bar" role="scrollbar" aria-controls="menuGrid" aria-orientation="horizontal" data-i18n-aria="menu.bar" aria-label="Recorrer platillos"><i class="hz-nav__thumb"></i></div>
+              <button class="hz-nav__btn" type="button" data-dir="1" data-i18n-aria="menu.next" aria-label="Más platillos"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
           </div>
           <div class="hz__progress" aria-hidden="true"><i></i></div>
         </div>
@@ -366,6 +372,6 @@
   <script src="./config.local.js" onerror="void 0"></script>
   <!-- Scroll suave (Lenis, MIT) -->
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="./script.js?v=4" defer></script>
+  <script src="./script.js?v=5" defer></script>
 </body>
 </html>

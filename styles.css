@@ -1354,6 +1354,52 @@ main, .footer { position: relative; z-index: 1; }
   .mg__track { height: min(62svh, 420px); }
   .mg__nav { width: 38px; height: 38px; font-size: 1.4rem; }
 }
+/* ---------- Menú en computadora: la página baja normal ----------
+   Los platillos van en una fila que se recorre con la barra, las flechas,
+   el trackpad o Shift + rueda. (En celular aplican además las reglas de abajo.) */
+.hz.hz--free { overflow: visible; scroll-snap-type: none; }
+.hz--free .hz__pin { position: relative; height: auto; overflow: visible; display: block; }
+.hz--free .hz__track {
+  --side: clamp(16px, 6vw, 6rem);
+  display: block; width: auto; min-width: 0; transform: none !important;
+  padding: clamp(5rem, 11vh, 6.5rem) var(--side) clamp(2.5rem, 6vh, 3.5rem);
+}
+.hz--free .hz__track > * { scroll-snap-align: none; }
+.arq--hz #menu .hz.hz--free .hz__intro { width: auto; max-width: 1100px; margin: 0 0 1.4rem; }
+.hz--free .hz__track .menu-grid {
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: none;
+  /* la fila llega hasta las orillas de la pantalla: las tarjetas no se cortan a media página */
+  margin-inline: calc(-1 * var(--side)); padding: .6rem var(--side) 1.2rem; scroll-padding-inline: var(--side);
+}
+.hz--free .hz__track .menu-grid::-webkit-scrollbar { display: none; }
+.hz--free .hz__track .dish { scroll-snap-align: start; }
+.hz--free .hz__progress { display: none !important; } /* la reemplaza la barra de navegación */
+
+.hz-nav { display: flex; align-items: center; gap: 1rem; margin: .2rem 0 0; }
+.hz-nav[hidden] { display: none; }
+.hz-nav__btn {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(17, 17, 17, .25); background: #fff; color: #111;
+  display: grid; place-items: center; padding: 0;
+  cursor: pointer; box-shadow: 0 6px 16px rgba(80, 10, 35, .18);
+  transition: transform .2s, opacity .2s, background .2s;
+}
+.hz-nav__btn:hover:not(:disabled) { transform: scale(1.08); background: #ffe4ec; }
+.hz-nav__btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.hz-nav__bar {
+  position: relative; flex: 1; height: 10px; border-radius: 999px;
+  background: rgba(17, 17, 17, .16); cursor: pointer; touch-action: none;
+}
+.hz-nav__bar::before { content: ""; position: absolute; inset: -12px 0; } /* área más fácil de agarrar */
+.hz-nav__bar:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+.hz-nav__thumb {
+  position: absolute; top: 0; bottom: 0; left: 0; min-width: 44px; border-radius: 999px;
+  background: #111; cursor: grab; transition: height .15s, top .15s, bottom .15s;
+}
+.hz-nav__bar:hover .hz-nav__thumb, .hz-nav__bar.is-drag .hz-nav__thumb { top: -3px; bottom: -3px; }
+.hz-nav__bar.is-drag .hz-nav__thumb { cursor: grabbing; }
+
 /* ---------- Celular: menú y galería se deslizan con el dedo ----------
    En pantallas angostas la página baja normal y las tarjetas se recorren de lado,
    como un carrusel (con imán en cada tarjeta). En computadora sigue la pista
@@ -1397,3 +1443,7 @@ main, .footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .hz-swipe .hz-hint__arrow { animation: none; } }
 /* las tarjetas entran desde un lado al aparecer en el carrusel */
 .hz-swipe .dish.reveal:not(.is-visible) { transform: translateX(30px); }
+/* barra del menú en celular: más compacta y alineada con las tarjetas */
+.hz-swipe .hz--free .hz__track .menu-grid { margin-inline: 0; scroll-padding-inline: 16px; }
+.hz-swipe .hz-nav { margin: .2rem 16px 0; gap: .7rem; }
+.hz-swipe .hz-nav__btn { width: 38px; height: 38px; font-size: 1.4rem; }

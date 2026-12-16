@@ -536,6 +536,7 @@ const I18N = {
     "diet.ketoTip": "Keto: disfrútalo sin tortilla.",
     "diet.note": "Guía orientativa según los ingredientes. Si tienes una alergia, confírmalo con nuestro equipo antes de ordenar.",
     "menu.swipe": "Desliza los platillos hacia un lado",
+    "menu.prev": "Platillos anteriores", "menu.next": "Más platillos", "menu.bar": "Recorrer platillos",
     "gal.swipe": "Desliza para ver más fotos",
 
     "story.eyebrow": "Nuestro nombre", "story.title": "¿De dónde viene la palabra itacate?",
@@ -657,6 +658,7 @@ const I18N = {
     "diet.ketoTip": "Keto: enjoy it without the tortilla.",
     "diet.note": "A general guide based on ingredients. If you have an allergy, please check with our staff before ordering.",
     "menu.swipe": "Swipe sideways to see the dishes",
+    "menu.prev": "Previous dishes", "menu.next": "More dishes", "menu.bar": "Browse dishes",
     "gal.swipe": "Swipe to see more photos",
 
     "story.eyebrow": "Our name", "story.title": "Where does the word itacate come from?",
@@ -2170,8 +2172,10 @@ function initHorizontal() {
   document.body.classList.add("is-hz");
   const rails = $$("[data-hz]").map(hz => ({
     hz, track: $(".hz__track", hz), pin: $(".hz__pin", hz), bar: $(".hz__progress i", hz), barWrap: $(".hz__progress", hz),
-    dist: 0, top: 0, range: 0, pad: 0, items: []
+    dist: 0, top: 0, range: 0, pad: 0, items: [],
+    free: hz.hasAttribute("data-hz-free") // menú: la página baja normal y los platillos se recorren de lado
   }));
+  const pinned = () => rails.filter(r => !r.free); // pistas que se mueven con el scroll vertical (galería)
   const floats = $$(".float").map(el => ({ el, fx: +el.dataset.fx, fy: +el.dataset.fy, top: 0, h: 0 }));
   const tl = $("#timeline");
   let fill = null;
@@ -2190,7 +2194,7 @@ function initHorizontal() {
     if (!r.scroller) return;
     // barra de avance del carrusel en celular
     r.scroller.addEventListener("scroll", () => {
-      if (!swipe || !r.bar) return;
+      if (!(swipe || r.free) || !r.bar) return;
       const max = r.scroller.scrollWidth - r.scroller.clientWidth;
       const p = max > 0 ? r.scroller.scrollLeft / max : 0;
       r.bar.style.transform = `scaleX(${Math.max(0.08, p).toFixed(4)})`;
@@ -2200,9 +2204,9 @@ function initHorizontal() {
     swipe = swipeMQ.matches;
     document.body.classList.toggle("is-hz", !swipe);
     document.body.classList.toggle("hz-swipe", swipe);
-    if (swipe) {
-      // limpiar lo que deja la pista de computadora
-      rails.forEach(r => {
+    // limpiar lo que deja la pista de computadora (en celular todas; en computadora, la del menú)
+    {
+      rails.filter(r => swipe || r.free).forEach(r => {
         r.hz.style.height = ""; r.track.style.transform = "";
         if (r.bar) { r.bar.style.transform = "scaleX(0.08)"; r.barWrap.style.opacity = ""; }
         $$(".dish__icon", r.track).forEach(el => { el.style.translate = ""; });
@@ -2220,7 +2224,7 @@ function initHorizontal() {
       update();
       return;
     }
-    rails.forEach(r => {
+    pinned().forEach(r => {
       const pinH = r.pin.offsetHeight || vh;
       r.dist = Math.max(0, r.track.scrollWidth - vw);
       // pausa al principio y al final: la sección se queda fija un tramo antes de
@@ -2230,7 +2234,7 @@ function initHorizontal() {
       r.hz.style.height = `${Math.round(r.dist + 2 * r.pad + pinH)}px`;
     });
     // segunda pasada: las alturas nuevas ya están aplicadas
-    rails.forEach(r => {
+    pinned().forEach(r => {
       r.top = docTop(r.hz);
       r.range = r.hz.offsetHeight - (r.pin.offsetHeight || vh);
       r.items = $$(".dish:not(.is-hidden), .shot", r.track).map(el => ({
@@ -2244,7 +2248,7 @@ function initHorizontal() {
 
   const update = () => {
     const y = scrollY;
-    if (!swipe) rails.forEach(r => {
+    if (!swipe) pinned().forEach(r => {
       const p = r.dist > 0 ? Math.min(1, Math.max(0, (y - r.top - r.pad) / r.dist)) : 0;
       const x = -p * r.dist;
       r.track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
@@ -2312,7 +2316,7 @@ function initHorizontal() {
   let keep = null;
   const keepMenuSpot = () => {
     if (!menuRail) return;
-    if (swipe) {
+    if (swipe || menuRail.free) {
       // en celular: al cambiar de sección, el carrusel vuelve al primer platillo
       keep = null;
       requestAnimationFrame(() => { if (menuRail.scroller) menuRail.scroller.scrollLeft = 0; });
@@ -2340,7 +2344,75 @@ function initHorizontal() {
   setMode();
 }
 
-document.addEventListener("DOMContentLoaded", () => { initSmoothScroll(); initHorizontal(); });
+/* Barra y flechas del menú: recorren los platillos de lado sin mover la página.
+   La barra se puede arrastrar o tocar en cualquier punto; las flechas avanzan
+   lo que cabe en pantalla. Si todos los platillos caben, la barra se esconde. */
+function initMenuNav() {
+  const nav = $("#menuNav"), grid = $("#menuGrid");
+  if (!nav || !grid) return;
+  const bar = $(".hz-nav__bar", nav), thumb = $(".hz-nav__thumb", nav);
+  const [prev, next] = $$(".hz-nav__btn", nav);
+  const max = () => Math.max(0, grid.scrollWidth - grid.clientWidth);
+  const paint = () => {
+    const m = max();
+    nav.hidden = m < 4;
+    if (nav.hidden) return;
+    const bw = bar.clientWidth;
+    const tw = Math.max(44, bw * grid.clientWidth / grid.scrollWidth);
+    const p = grid.scrollLeft / m;
+    thumb.style.width = `${tw}px`;
+    thumb.style.transform = `translateX(${((bw - tw) * p).toFixed(1)}px)`;
+    prev.disabled = grid.scrollLeft < 4;
+    next.disabled = grid.scrollLeft > m - 4;
+    bar.setAttribute("aria-valuenow", Math.round(p * 100));
+  };
+  // las flechas avanzan casi una pantalla de platillos
+  const step = dir => {
+    const card = $(".dish:not(.is-hidden)", grid);
+    const w = card ? card.offsetWidth + parseFloat(getComputedStyle(grid).columnGap || 16) : 320;
+    const n = Math.max(1, Math.floor(grid.clientWidth / w));
+    grid.scrollBy({ left: dir * n * w, behavior: "smooth" });
+  };
+  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  // arrastrar la barra (o tocarla en cualquier punto)
+  let drag = null;
+  const toScroll = clientX => {
+    const r = bar.getBoundingClientRect(), tw = thumb.offsetWidth;
+    const p = Math.min(1, Math.max(0, (clientX - r.left - drag) / Math.max(1, r.width - tw)));
+    grid.style.scrollSnapType = "none"; grid.style.scrollBehavior = "auto"; // sin imán ni retraso mientras se arrastra
+    grid.scrollLeft = p * max();
+  };
+  bar.addEventListener("pointerdown", e => {
+    const tr = thumb.getBoundingClientRect();
+    drag = (e.clientX >= tr.left && e.clientX <= tr.right) ? e.clientX - tr.left : thumb.offsetWidth / 2;
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add("is-drag");
+    toScroll(e.clientX);
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove", e => { if (drag !== null) toScroll(e.clientX); });
+  const end = () => { if (drag === null) return; drag = null; bar.classList.remove("is-drag"); grid.style.scrollSnapType = ""; grid.style.scrollBehavior = ""; };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  // teclado: flechas izquierda/derecha sobre la barra
+  bar.tabIndex = 0;
+  bar.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+  });
+  grid.addEventListener("scroll", paint, { passive: true });
+  new ResizeObserver(paint).observe(grid);
+  // al cambiar de apartado del menú o de filtro, se vuelve a medir
+  const later = () => setTimeout(paint, 380);
+  $("#menuFilters").addEventListener("click", later);
+  $("#menuFilters").addEventListener("change", later);
+  $("#dietFilters").addEventListener("click", later);
+  addEventListener("load", paint);
+  paint();
+}
+
+document.addEventListener("DOMContentLoaded", () => { initSmoothScroll(); initHorizontal(); initMenuNav(); });
 
 /* ==========================================================
    MURAL DE FONDO · los dibujos del restaurante
