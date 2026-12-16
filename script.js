@@ -906,6 +906,7 @@ const MENU_MEDIA = {
   "arrachera":          [MI("arrachera-1"), MI("arrachera-2"), MI("arrachera-3"), MI("arrachera-4")],
   "alambre":            [MI("alambre-2"), MI("alambre-1")],
   "suadero":            [MI("suadero-1"), MI("suadero-2")],
+  "birria":             [MI("birria-1", "55% 60%"), MI("birria-2"), MV("birria-v1")],
   "chorizo":            [MI("chorizo-1", "50% 45%"), MI("chorizo-2")],
   "adobada":            [MI("adobada-1")],
   "carnitas":           [MI("carnitas-1", "50% 75%")],
