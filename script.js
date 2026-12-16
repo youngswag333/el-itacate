@@ -430,7 +430,9 @@ const CONFIG = {
     { src: "assets/img/galeria-salsas.webp", scene: "salsas", size: "",
       title: { es: "Salsas del día", en: "Salsas of the day" },
       text: { es: "Molcajeteadas cada mañana: el detalle más elogiado.", en: "Ground in the molcajete every morning. Guests rave about them." } },
-    { src: "", scene: "margarita", size: "",
+    // "more" = fotos extra: se ven al abrir la foto, una tras otra
+    { src: "assets/img/galeria-margarita-1.webp", pos: "35% 60%", scene: "margarita", size: "",
+      more: ["assets/img/galeria-margarita-2.webp", "assets/img/galeria-margarita-3.webp"],
       title: { es: "La margarita", en: "The margarita" },
       text: { es: "Limón recién exprimido y tequila 100% agave.", en: "Fresh-squeezed lime and 100% agave tequila." } },
     { src: "", scene: "calle", size: "wide",
@@ -1327,6 +1329,7 @@ function renderGallery() {
     <figure class="shot ${revealCls()} ${g.size ? "shot--" + g.size : ""}" style="--i:${i}" data-speed="${g.speed ?? speeds[i % speeds.length]}">
       <button type="button" class="shot__btn" data-index="${i}" aria-label="${esc(t("gal.open", { title: tr(g.title) }))}">
         <div class="shot__media"><div class="shot__zoom">${sceneHTML(g)}</div></div>
+        ${g.more && g.more.length ? `<span class="shot__count" aria-hidden="true">▦ ${g.more.length + 1}</span>` : ""}
         <figcaption class="shot__cap">
           <span>${pad(i + 1)} / ${pad(G.length)}</span>
           <strong>${esc(tr(g.title))}</strong>
@@ -1363,16 +1366,22 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 window.addEventListener("resize", updateParallax);
 
+/* Cada foto del visor: las de "more" van justo después de su foto principal */
+const lbSlides = () => CONFIG.gallery.flatMap((g, gi) => {
+  const all = [g.src, ...(g.more || [])];
+  return all.map((src, k) => ({ g: k ? { ...g, src, pos: "" } : g, gi, k, n: all.length }));
+});
+
 function showSlide(i, dir = 1) {
-  const G = CONFIG.gallery;
-  lbIndex = (i + G.length) % G.length;
-  const g = G[lbIndex];
+  const G = CONFIG.gallery, S = lbSlides();
+  lbIndex = (i + S.length) % S.length;
+  const s = S[lbIndex], g = s.g;
   if (dir !== 0) {
     $("#lbStage").innerHTML = `<div class="lightbox__media${dir < 0 ? " from-left" : ""}">${sceneHTML(g)}</div>`;
     const cap = $(".lightbox__cap");
     cap.classList.remove("is-anim"); void cap.offsetWidth; cap.classList.add("is-anim");
   }
-  $("#lbIndex").textContent = `${pad(lbIndex + 1)} / ${pad(G.length)}`;
+  $("#lbIndex").textContent = `${pad(s.gi + 1)} / ${pad(G.length)}` + (s.n > 1 ? ` · ${s.k + 1}/${s.n}` : "");
   $("#lbTitle").textContent = tr(g.title);
   $("#lbText").textContent = tr(g.text);
 }
@@ -1383,7 +1392,7 @@ function initGallery() {
 
   const open = (i, trigger) => {
     lastFocusLb = trigger;
-    showSlide(i);
+    showSlide(lbSlides().findIndex(s => s.gi === i)); // empieza en la foto principal de esa imagen
     lb.hidden = false;
     document.body.classList.add("modal-open");
     $('[data-lb="close"]', lb).focus({ preventScroll: true });
